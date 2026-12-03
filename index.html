@@ -636,7 +636,7 @@
 
 <script>
 (function () {
-  const DEFAULT_SCRIPT_URL = "";
+  const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6zh4FdpOJ4xuqe1FmAmbvdmAT4esT2aHxnDf9mspirr9CJHOX7u9lrFzzdOxK-qgT/exec";
   const ADMIN_HASH_HEX = "6f33805e8176121dcc23df49127a2771223d8be6f3a59a866bc7cf25421e734f";
 
   const KEY_URL = "ppdb_frateran_podor_script_url_v1";
@@ -669,7 +669,9 @@
   let dataPendaftar = [];
 
   function getScriptUrl() {
-    return (localStorage.getItem(KEY_URL) || DEFAULT_SCRIPT_URL || "").trim();
+    const tersimpan = (localStorage.getItem(KEY_URL) || "").trim();
+    const bawaan = (DEFAULT_SCRIPT_URL || "").trim();
+    return bawaan || tersimpan;
   }
 
   function setScriptUrl(url) {
@@ -691,7 +693,6 @@
     return dataPendaftar;
   }
 
-  // Menghasilkan nomor pendaftaran berurutan mulai dari 1, 2, 3, ...
   function buatNomorPendaftaranUrut(daftarSaatIni) {
     const sumber = Array.isArray(daftarSaatIni) ? daftarSaatIni : dataPendaftar;
     let maks = 0;
