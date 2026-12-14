@@ -276,9 +276,13 @@
     .ruang-ttd {
       height: 52px;
     }
-    .page-break {
-      page-break-before: always;
-      break-before: page;
+    .pindah-halaman {
+      display: block;
+      clear: both;
+      width: 100%;
+      height: 1px;
+      page-break-after: always;
+      break-after: page;
     }
 
     @page {
@@ -287,10 +291,29 @@
     }
     @media print {
       header, .stepper, .nav-bawah, .no-print, #halamanForm, #halamanAdmin { display: none !important; }
-      body { background: #fff; margin: 0; padding: 0; }
-      main { margin: 0; padding: 0; max-width: 100%; }
-      .kartu { border: none; box-shadow: none; padding: 0; margin: 0; }
-      .page-break { page-break-before: always; break-before: page; margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; }
+      html, body, main, .kartu, #isiBuktiCetak, .halaman-surat {
+        display: block !important;
+        position: static !important;
+        overflow: visible !important;
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .pindah-halaman {
+        display: block !important;
+        clear: both !important;
+        height: 1px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        page-break-before: always !important;
+        break-before: page !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
     }
   </style>
 </head>
@@ -1066,7 +1089,8 @@
     const ta = escapeHtml(d.tahunAjaran || "2027/2028");
 
     return `
-      <div class="halaman-surat page-break">
+      <div class="pindah-halaman"></div>
+      <div class="halaman-surat">
         ${buatHtmlKopDokumen()}
         <h3 style="text-align:center; text-decoration:underline; margin:8px 0 10px; font-size:12pt;">SURAT PERNYATAAN</h3>
         <p style="margin:0 0 8px;">Yang bertanda tangan di bawah ini, calon murid SMA Swasta Katolik Frateran Podor tahun ajaran ${ta}:</p>
@@ -1103,7 +1127,8 @@
         </div>
       </div>
 
-      <div class="halaman-surat page-break">
+      <div class="pindah-halaman"></div>
+      <div class="halaman-surat">
         ${buatHtmlKopDokumen()}
         <h3 style="text-align:center; text-decoration:underline; margin:16px 0 12px; font-size:12pt;">PERNYATAAN KEABSAHAN DATA</h3>
         <p style="margin:0 0 24px; text-align:justify;">Yang bertanda tangan di bawah ini menyatakan bahwa seluruh data yang telah kami isi sesuai dengan dokumen resmi terlampir. Jika ditemukan perbedaan, kami siap menerima konsekuensi sesuai ketentuan yang berlaku di SMA Swasta Katolik Frateran Podor.</p>
@@ -1135,7 +1160,7 @@
       : `<tr><td colspan="3" style="border:1px solid #333; padding:3px 5px; text-align:center;">-</td></tr>`;
 
     return `
-      <div style="font-family:'Times New Roman', serif; font-size:10.5pt; line-height:1.35; color:#000; max-width:740px; margin:0 auto;">
+      <div class="halaman-surat">
         ${buatHtmlKopDokumen()}
         <div style="text-align:center; font-weight:bold; font-size:12pt; margin-bottom:6px;">FORMULIR PENDAFTARAN MURID BARU</div>
         <div style="margin-bottom:8px;">
@@ -1195,23 +1220,25 @@
     halBukti.classList.remove("hidden");
 
     document.getElementById("isiBuktiCetak").innerHTML = `
-      <div style="text-align:center; border-bottom:2px solid var(--hijau-tua); padding-bottom:10px; margin-bottom:14px;">
-        <img src="1000141825.png" alt="Logo SMA Swasta Katolik Frateran Podor" style="width:52px; height:auto; margin-bottom:4px;" />
-        <div style="font-size:12px; font-weight:700;">YAYASAN MARDI WIYATA &bull; SUB PERWAKILAN PODOR</div>
-        <div style="font-size:17px; font-weight:700; color:var(--hijau-tua);">BUKTI PENDAFTARAN MURID BARU</div>
-        <div style="font-size:13px;">SMA SWASTA KATOLIK FRATERAN PODOR &bull; TAHUN AJARAN ${escapeHtml(d.tahunAjaran)}</div>
+      <div class="halaman-surat">
+        <div style="text-align:center; border-bottom:2px solid var(--hijau-tua); padding-bottom:10px; margin-bottom:14px;">
+          <img src="1000141825.png" alt="Logo SMA Swasta Katolik Frateran Podor" style="width:52px; height:auto; margin-bottom:4px;" />
+          <div style="font-size:12px; font-weight:700;">YAYASAN MARDI WIYATA &bull; SUB PERWAKILAN PODOR</div>
+          <div style="font-size:17px; font-weight:700; color:var(--hijau-tua);">BUKTI PENDAFTARAN MURID BARU</div>
+          <div style="font-size:13px;">SMA SWASTA KATOLIK FRATERAN PODOR &bull; TAHUN AJARAN ${escapeHtml(d.tahunAjaran)}</div>
+        </div>
+        <p><strong>No. Pendaftaran:</strong> ${escapeHtml(d.noPendaftaran)} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${escapeHtml(formatTanggalCetak(d.tanggalDaftar || d.waktuSubmit))}</p>
+        <table>
+          <tr><th style="width:32%;">Nama Lengkap</th><td>${escapeHtml(d.namaLengkap)}</td></tr>
+          <tr><th>NISN</th><td>${escapeHtml(d.nisn)}</td></tr>
+          <tr><th>Jenis Kelamin / TTL</th><td>${escapeHtml(d.jenisKelamin)} / ${escapeHtml(d.tempatLahir)}, ${escapeHtml(d.tanggalLahir)}</td></tr>
+          <tr><th>Asal SMP</th><td>${escapeHtml(d.asalSekolah)}</td></tr>
+          <tr><th>Jalur Pendaftaran</th><td>${escapeHtml(d.jalurPendaftaran)} (Rata-rata Raport: ${escapeHtml(d.rataRataRapor)})</td></tr>
+          <tr><th>Ekstrakurikuler Pilihan</th><td>${escapeHtml(d.ekskul.length ? d.ekskul.join(", ") : "-")}</td></tr>
+          <tr><th>Nama Ayah / Nama Ibu</th><td>${escapeHtml(d.namaAyah)} / ${escapeHtml(d.namaIbu)}</td></tr>
+          <tr><th>Nomor HP</th><td>${escapeHtml(d.noHpSiswa)}</td></tr>
+        </table>
       </div>
-      <p><strong>No. Pendaftaran:</strong> ${escapeHtml(d.noPendaftaran)} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${escapeHtml(formatTanggalCetak(d.tanggalDaftar || d.waktuSubmit))}</p>
-      <table>
-        <tr><th style="width:32%;">Nama Lengkap</th><td>${escapeHtml(d.namaLengkap)}</td></tr>
-        <tr><th>NISN</th><td>${escapeHtml(d.nisn)}</td></tr>
-        <tr><th>Jenis Kelamin / TTL</th><td>${escapeHtml(d.jenisKelamin)} / ${escapeHtml(d.tempatLahir)}, ${escapeHtml(d.tanggalLahir)}</td></tr>
-        <tr><th>Asal SMP</th><td>${escapeHtml(d.asalSekolah)}</td></tr>
-        <tr><th>Jalur Pendaftaran</th><td>${escapeHtml(d.jalurPendaftaran)} (Rata-rata Raport: ${escapeHtml(d.rataRataRapor)})</td></tr>
-        <tr><th>Ekstrakurikuler Pilihan</th><td>${escapeHtml(d.ekskul.length ? d.ekskul.join(", ") : "-")}</td></tr>
-        <tr><th>Nama Ayah / Nama Ibu</th><td>${escapeHtml(d.namaAyah)} / ${escapeHtml(d.namaIbu)}</td></tr>
-        <tr><th>Nomor HP</th><td>${escapeHtml(d.noHpSiswa)}</td></tr>
-      </table>
       ${buatHtmlSuratPernyataan(d)}
     `;
 
@@ -1470,7 +1497,7 @@
       return;
     }
     const styleCetak = document.querySelector("style").innerHTML;
-    win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Berkas PPDB - ${escapeHtml(d.namaLengkap || "")}</title><style>${styleCetak}</style></head><body onload="window.print()">${buatHtmlBerkasLengkapSiswa(d)}</body></html>`);
+    win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Berkas PPDB - ${escapeHtml(d.namaLengkap || "")}</title><style>${styleCetak} @media print { .pindah-halaman { display: block !important; page-break-before: always !important; break-before: page !important; } }</style></head><body onload="window.print()">${buatHtmlBerkasLengkapSiswa(d)}</body></html>`);
     win.document.close();
   }
 
