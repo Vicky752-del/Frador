@@ -187,6 +187,14 @@
       font-size: 13.5px;
       margin-bottom: 14px;
     }
+    .kotak-surat {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
     .peringatan {
       background: #fef2f2;
       border: 1px solid #fecaca;
@@ -256,6 +264,7 @@
       header, .stepper, .nav-bawah, .no-print, #halamanForm, #halamanAdmin { display: none !important; }
       body { background: #fff; }
       .kartu { border: none; box-shadow: none; padding: 0; }
+      .page-break { page-break-before: always; }
     }
   </style>
 </head>
@@ -528,10 +537,12 @@
       </div>
 
       <div class="kartu step-panel hidden" data-step="6">
-        <h2>Pernyataan &amp; Pengiriman Formulir</h2>
+        <h2>Surat Pernyataan Kesanggupan Menaati TATIB &amp; Keabsahan Data</h2>
+        <div class="kotak-surat" id="pratinjauSuratForm"></div>
+
         <div class="grid-2">
           <div class="field">
-            <label>Tempat &amp; Tanggal</label>
+            <label>Tempat</label>
             <input type="text" name="tempatTanggalSurat" value="Larantuka" />
           </div>
           <div class="field">
@@ -542,7 +553,7 @@
         <div class="field">
           <label style="display:flex; align-items:flex-start; gap:8px; font-weight:500;">
             <input type="checkbox" name="pernyataanBenar" id="pernyataanBenar" style="width:auto; margin-top:3px;" required />
-            <span>Saya menyatakan bahwa semua keterangan benar dan dapat dipertanggungjawabkan. *</span>
+            <span>Saya beserta Orang Tua/Wali menyetujui seluruh poin Surat Pernyataan Kesanggupan Menaati TATIB dan menyatakan bahwa semua data yang diisi adalah benar sesuai dokumen resmi terlampir. *</span>
           </label>
         </div>
       </div>
@@ -619,7 +630,7 @@
 <div class="modal-backdrop" id="modalLoginAdmin">
   <div class="modal-box">
     <h3 style="margin:0 0 8px; color:var(--hijau-tua);">Login Admin Panitia</h3>
-    <p style="font-size:13px; color:var(--muted); margin:0 0 14px;">Masukkan kata sandi khusus panitia untuk membuka data pendaftar dan ekspor Excel.</p>
+    <p style="font-size:13px; color:var(--muted); margin:0 0 14px;">Masukkan kata sandi khusus panitia untuk membuka data pendaftar dan ekspor berkas.</p>
     <div id="pesanErrorLogin" class="peringatan"></div>
     <form id="formLoginAdmin">
       <div class="field">
@@ -662,11 +673,19 @@
     "3. Nilai Rapor & Ekskul",
     "4. Orangtua & Wali",
     "5. Saudara & Tanggungan",
-    "6. Pernyataan"
+    "6. Surat Pernyataan"
   ];
 
   let stepAktif = 1;
   let dataPendaftar = [];
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   function getScriptUrl() {
     const tersimpan = (localStorage.getItem(KEY_URL) || "").trim();
@@ -796,6 +815,45 @@
     }).join("");
   }
 
+  function renderPratinjauSuratDiForm() {
+    const box = document.getElementById("pratinjauSuratForm");
+    if (!box) return;
+    const getVal = name => (document.querySelector(`[name="${name}"]`)?.value || "").trim();
+    const nama = getVal("namaLengkap") || "(otomatis dari isian langkah 1)";
+    const noUrut = buatNomorPendaftaranUrut(muatCache());
+    const hp = getVal("noHpSiswa") || "(otomatis dari isian langkah 1)";
+    const smp = getVal("asalSekolah") || "(otomatis dari isian langkah 2)";
+    const ortu = getVal("namaAyah") || getVal("namaIbu") || getVal("namaWali") || "(otomatis dari isian langkah 4)";
+    const ta = getVal("tahunAjaran") || "2027/2028";
+
+    box.innerHTML = `
+      <div style="font-weight:700; text-align:center; text-decoration:underline; margin-bottom:8px;">SURAT PERNYATAAN</div>
+      <p style="margin:0 0 6px;">Yang bertanda tangan di bawah ini, calon murid SMA Swasta Katolik Frateran Podor tahun ajaran ${escapeHtml(ta)}:</p>
+      <table style="margin:0 0 8px;">
+        <tr><td style="border:none; padding:2px 4px; width:34%;">Nama Lengkap</td><td style="border:none; padding:2px 4px;">: ${escapeHtml(nama)}</td></tr>
+        <tr><td style="border:none; padding:2px 4px;">Nomor Pendaftaran (estimasi)</td><td style="border:none; padding:2px 4px;">: ${escapeHtml(noUrut)}</td></tr>
+        <tr><td style="border:none; padding:2px 4px;">Nomor HP</td><td style="border:none; padding:2px 4px;">: ${escapeHtml(hp)}</td></tr>
+        <tr><td style="border:none; padding:2px 4px;">Asal SMP</td><td style="border:none; padding:2px 4px;">: ${escapeHtml(smp)}</td></tr>
+        <tr><td style="border:none; padding:2px 4px;">Nama Orangtua</td><td style="border:none; padding:2px 4px;">: ${escapeHtml(ortu)}</td></tr>
+      </table>
+      <p style="margin:4px 0;">Menyatakan bahwa saya dengan kesadaran penuh dan tanpa paksaan dari pihak manapun, memilih SMA Swasta Katolik Frateran Podor dan bersedia:</p>
+      <ol style="margin:4px 0 8px 20px; padding:0;">
+        <li>Menerima dan mengikuti semua peraturan yang berlaku di SMA Swasta Katolik Frateran Podor.</li>
+        <li>Mengikuti semua pelajaran dan semua proses evaluasi, termasuk pelajaran Agama Katolik yang diselenggarakan sekolah.</li>
+        <li>Mengikuti berbagai kegiatan pembinaan dan pengembangan diri yang diselenggarakan oleh sekolah.</li>
+        <li>Mengikuti proses belajar mengajar selama minimal satu semester (Juli s.d. Desember 2027);</li>
+        <li>Jika saya mengajukan permohonan pindah sekolah (mutasi) sebelum waktu yang ditentukan di atas, maka saya bersedia dikenakan sanksi sebagai berikut:
+          <ol type="a" style="margin:2px 0 2px 18px; padding:0;">
+            <li>Membayar penuh Dana Layanan Pendidikan Tahun Pelajaran berjalan (2027/2028);</li>
+            <li>Data Pokok Pendidikan (DAPODIK) akan dimutasikan pada semester berikut (semester genap dalam tahun ajaran berjalan).</li>
+          </ol>
+        </li>
+      </ol>
+      <div style="font-weight:700; text-align:center; text-decoration:underline; margin:10px 0 4px;">PERNYATAAN KEABSAHAN DATA</div>
+      <p style="margin:0;">Yang bertanda tangan di bawah ini menyatakan bahwa seluruh data yang telah kami isi sesuai dengan dokumen resmi terlampir. Jika ditemukan perbedaan, kami siap menerima konsekuensi sesuai ketentuan yang berlaku di SMA Swasta Katolik Frateran Podor.</p>
+    `;
+  }
+
   function tampilkanStep(no) {
     stepAktif = no;
     document.querySelectorAll(".step-panel").forEach(el => {
@@ -805,6 +863,7 @@
     const isTerakhir = stepAktif === JUDUL_STEP.length;
     document.getElementById("btnNext").classList.toggle("hidden", isTerakhir);
     document.getElementById("btnKirimForm").classList.toggle("hidden", !isTerakhir);
+    if (isTerakhir) renderPratinjauSuratDiForm();
     renderStepper();
   }
 
@@ -858,10 +917,10 @@
     const tbody = document.querySelector("#tabelSaudara tbody");
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td><input type="text" class="saudara-nama" value="${nama}" placeholder="Nama" /></td>
-      <td><input type="text" class="saudara-hub" value="${hub}" placeholder="Kakak/adik kandung atau angkat" /></td>
-      <td><input type="text" class="saudara-masuk" value="${thMasuk}" placeholder="Tahun" /></td>
-      <td><input type="text" class="saudara-lulus" value="${thLulus}" placeholder="Tahun" /></td>
+      <td><input type="text" class="saudara-nama" value="${escapeHtml(nama)}" placeholder="Nama" /></td>
+      <td><input type="text" class="saudara-hub" value="${escapeHtml(hub)}" placeholder="Kakak/adik kandung atau angkat" /></td>
+      <td><input type="text" class="saudara-masuk" value="${escapeHtml(thMasuk)}" placeholder="Tahun" /></td>
+      <td><input type="text" class="saudara-lulus" value="${escapeHtml(thLulus)}" placeholder="Tahun" /></td>
       <td><button type="button" class="btn btn-merah btn-sm btn-hapus-baris">Hapus</button></td>
     `;
     tr.querySelector(".btn-hapus-baris").addEventListener("click", () => tr.remove());
@@ -872,8 +931,8 @@
     const tbody = document.querySelector("#tabelTanggungan tbody");
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td><input type="text" class="tanggungan-nama" value="${nama}" placeholder="Nama" /></td>
-      <td><input type="text" class="tanggungan-hub" value="${hub}" placeholder="Kakak/adik kandung atau angkat" /></td>
+      <td><input type="text" class="tanggungan-nama" value="${escapeHtml(nama)}" placeholder="Nama" /></td>
+      <td><input type="text" class="tanggungan-hub" value="${escapeHtml(hub)}" placeholder="Kakak/adik kandung atau angkat" /></td>
       <td><button type="button" class="btn btn-merah btn-sm btn-hapus-baris">Hapus</button></td>
     `;
     tr.querySelector(".btn-hapus-baris").addEventListener("click", () => tr.remove());
@@ -899,7 +958,7 @@
     const wajib = Array.from(panel.querySelectorAll("[required]"));
     for (const el of wajib) {
       if (el.type === "checkbox" && !el.checked) {
-        tampilkanErrorForm("Harap centang pernyataan kebenaran data terlebih dahulu.");
+        tampilkanErrorForm("Harap centang persetujuan Surat Pernyataan dan kebenaran data terlebih dahulu.");
         return false;
       }
       if (el.type !== "checkbox" && !el.value.trim()) {
@@ -938,6 +997,148 @@
     return data;
   }
 
+  function buatHtmlKopDokumen() {
+    const logoUrl = new URL("1000141825.png", window.location.href).href;
+    return `
+      <table style="width:100%; border-collapse:collapse; border-bottom:3px double #000; margin-bottom:12px;">
+        <tr>
+          <td style="border:none; width:74px; text-align:center; vertical-align:middle; padding-bottom:6px;">
+            <img src="${logoUrl}" alt="Logo" style="width:62px; height:auto;" />
+          </td>
+          <td style="border:none; text-align:center; vertical-align:middle; padding-bottom:6px;">
+            <div style="font-size:11pt; font-weight:bold;">YAYASAN MARDI WIYATA</div>
+            <div style="font-size:11pt; font-weight:bold;">SUB PERWAKILAN PODOR</div>
+            <div style="font-size:13.5pt; font-weight:bold;">SMA SWASTA KATOLIK FRATERAN PODOR</div>
+            <div style="font-size:10pt; font-weight:bold;">TERAKREDITASI &ldquo;A&rdquo;</div>
+            <div style="font-size:9pt;">Jl. Mayjen Supardi - Larantuka 86212 - Flores Timur, e-Mail: smakpodor@gmail.com</div>
+            <div style="font-size:9pt;">NSS: 304240701009, NDS: 30241000005 NPSN: 50301896</div>
+          </td>
+        </tr>
+      </table>
+    `;
+  }
+
+  function buatHtmlSuratPernyataan(d) {
+    const namaOrtu = escapeHtml(d.namaAyah || d.namaIbu || d.namaWali || "..................................................");
+    const tempat = escapeHtml(d.tempatTanggalSurat || "Larantuka");
+    const tgl = escapeHtml(d.tanggalDaftar || ".......................... 2027");
+    const namaSiswa = escapeHtml(d.namaLengkap || "..........................");
+    return `
+      <div style="font-family:'Times New Roman', serif; font-size:11.5pt; line-height:1.42; color:#000; max-width:740px; margin:0 auto;">
+        ${buatHtmlKopDokumen()}
+        <h3 style="text-align:center; text-decoration:underline; margin:8px 0 10px; font-size:12.5pt;">SURAT PERNYATAAN</h3>
+        <p style="margin:0 0 6px;">Yang bertanda tangan di bawah ini, calon murid SMA Swasta Katolik Frateran Podor tahun ajaran ${escapeHtml(d.tahunAjaran || "2027/2028")}:</p>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:8px;">
+          <tr><td style="border:none; padding:2px 4px; width:32%;">Nama Lengkap</td><td style="border:none; padding:2px 4px;">: ${namaSiswa}</td></tr>
+          <tr><td style="border:none; padding:2px 4px;">Nomor Pendaftaran</td><td style="border:none; padding:2px 4px;">: ${escapeHtml(d.noPendaftaran || "")}</td></tr>
+          <tr><td style="border:none; padding:2px 4px;">Nomor HP</td><td style="border:none; padding:2px 4px;">: ${escapeHtml(d.noHpSiswa || "")}</td></tr>
+          <tr><td style="border:none; padding:2px 4px;">Asal SMP</td><td style="border:none; padding:2px 4px;">: ${escapeHtml(d.asalSekolah || "")}</td></tr>
+          <tr><td style="border:none; padding:2px 4px;">Nama Orangtua</td><td style="border:none; padding:2px 4px;">: ${namaOrtu}</td></tr>
+        </table>
+
+        <p style="margin:6px 0;">Menyatakan bahwa saya dengan kesadaran penuh dan tanpa paksaan dari pihak manapun, memilih SMA Swasta Katolik Frateran Podor dan bersedia:</p>
+        <ol style="margin:4px 0 8px 20px; padding:0;">
+          <li>Menerima dan mengikuti semua peraturan yang berlaku di SMA Swasta Katolik Frateran Podor.</li>
+          <li>Mengikuti semua pelajaran dan semua proses evaluasi, termasuk pelajaran Agama Katolik yang diselenggarakan sekolah.</li>
+          <li>Mengikuti berbagai kegiatan pembinaan dan pengembangan diri yang diselenggarakan oleh sekolah.</li>
+          <li>Mengikuti proses belajar mengajar selama minimal satu semester (Juli s.d. Desember 2027);</li>
+          <li>Jika saya mengajukan permohonan pindah sekolah (mutasi) sebelum waktu yang ditentukan di atas, maka saya bersedia dikenakan sanksi sebagai berikut:
+            <ol type="a" style="margin:2px 0 2px 18px; padding:0;">
+              <li>Membayar penuh Dana Layanan Pendidikan Tahun Pelajaran berjalan (2027/2028);</li>
+              <li>Data Pokok Pendidikan (DAPODIK) akan dimutasikan pada semester berikut (semester genap dalam tahun ajaran berjalan).</li>
+            </ol>
+          </li>
+        </ol>
+        <p style="margin:6px 0 10px;">Demikian pernyataan ini saya buat dengan sebenarnya.</p>
+
+        <table style="width:100%; border-collapse:collapse; margin-bottom:14px;">
+          <tr>
+            <td style="border:none; width:50%; text-align:center;">Mengetahui,<br/>Orang Tua/Wali Murid<br/><br/><br/>( ${namaOrtu} )</td>
+            <td style="border:none; width:50%; text-align:center;">${tempat}, ${tgl}<br/>Calon Murid,<br/><br/><br/>( ${namaSiswa} )</td>
+          </tr>
+        </table>
+
+        <h3 style="text-align:center; text-decoration:underline; margin:12px 0 6px; font-size:12pt;">PERNYATAAN KEABSAHAN DATA</h3>
+        <p style="margin:0 0 10px; text-align:justify;">Yang bertanda tangan di bawah ini menyatakan bahwa seluruh data yang telah kami isi sesuai dengan dokumen resmi terlampir. Jika ditemukan perbedaan, kami siap menerima konsekuensi sesuai ketentuan yang berlaku di SMA Swasta Katolik Frateran Podor.</p>
+
+        <table style="width:100%; border-collapse:collapse; margin-bottom:12px;">
+          <tr>
+            <td style="border:none; width:50%; text-align:center;">Mengetahui,<br/>Orang Tua/Wali Murid<br/><br/><br/>( ${namaOrtu} )</td>
+            <td style="border:none; width:50%; text-align:center;">${tempat}, ${tgl}<br/>Calon Murid,<br/><br/><br/>( ${namaSiswa} )</td>
+          </tr>
+        </table>
+        <div style="text-align:center; margin-top:8px;">
+          Panitia Penerimaan Murid Baru<br/>Tahun Pelajaran 2027/2028<br/><br/><br/>
+          ( ................................................ )
+        </div>
+      </div>
+    `;
+  }
+
+  function buatHtmlBerkasLengkapSiswa(d) {
+    const ekskul = Array.isArray(d.ekskul) && d.ekskul.length ? d.ekskul.join(", ") : "-";
+    const saudaraRows = (Array.isArray(d.saudara) && d.saudara.length)
+      ? d.saudara.map((s, i) => `<tr><td style="border:1px solid #333; padding:3px 5px;">${i + 1}</td><td style="border:1px solid #333; padding:3px 5px;">${escapeHtml(s.nama)}</td><td style="border:1px solid #333; padding:3px 5px;">${escapeHtml(s.hub)}</td><td style="border:1px solid #333; padding:3px 5px;">${escapeHtml(s.tahunMasuk)}</td><td style="border:1px solid #333; padding:3px 5px;">${escapeHtml(s.tahunLulus)}</td></tr>`).join("")
+      : `<tr><td colspan="5" style="border:1px solid #333; padding:3px 5px; text-align:center;">-</td></tr>`;
+    const tanggunganRows = (Array.isArray(d.tanggungan) && d.tanggungan.length)
+      ? d.tanggungan.map((t, i) => `<tr><td style="border:1px solid #333; padding:3px 5px;">${i + 1}</td><td style="border:1px solid #333; padding:3px 5px;">${escapeHtml(t.nama)}</td><td style="border:1px solid #333; padding:3px 5px;">${escapeHtml(t.hub)}</td></tr>`).join("")
+      : `<tr><td colspan="3" style="border:1px solid #333; padding:3px 5px; text-align:center;">-</td></tr>`;
+
+    return `
+      <div style="font-family:'Times New Roman', serif; font-size:10.5pt; line-height:1.35; color:#000; max-width:740px; margin:0 auto;">
+        ${buatHtmlKopDokumen()}
+        <div style="text-align:center; font-weight:bold; font-size:12pt; margin-bottom:6px;">FORMULIR PENDAFTARAN MURID BARU</div>
+        <div style="margin-bottom:8px;">
+          <strong>No. Pendaftaran:</strong> ${escapeHtml(d.noPendaftaran)} &nbsp;|&nbsp;
+          <strong>Tahun Ajaran:</strong> ${escapeHtml(d.tahunAjaran || "2027/2028")} &nbsp;|&nbsp;
+          <strong>NISN:</strong> ${escapeHtml(d.nisn)} &nbsp;|&nbsp;
+          <strong>Jalur:</strong> ${escapeHtml(d.jalurPendaftaran)}
+        </div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:8px;">
+          <tr><td colspan="2" style="border:1px solid #333; padding:3px 6px; background:#e2e8f0;"><strong>1. Calon Murid &amp; 2. Tempat Tinggal di Larantuka</strong></td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px; width:38%;">Nama Lengkap / Panggilan</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.namaLengkap)} / ${escapeHtml(d.namaPanggilan || "-")}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Jenis Kelamin / TTL</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.jenisKelamin)} / ${escapeHtml(d.tempatLahir)}, ${escapeHtml(d.tanggalLahir)}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Agama / Kewarganegaraan / Bahasa</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.agama)} / ${escapeHtml(d.kewarganegaraan || "WNI")} / ${escapeHtml(d.bahasaSehariHari || "-")}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Alamat Asal (KK)</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.alamatAsal)}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Anak ke / Sdr. Kandung, Tiri, Angkat</td><td style="border:1px solid #333; padding:3px 6px;">Ke-${escapeHtml(d.anakKe || "-")} / Kandung: ${escapeHtml(d.saudaraKandung ?? 0)}, Tiri: ${escapeHtml(d.saudaraTiri ?? 0)}, Angkat: ${escapeHtml(d.saudaraAngkat ?? 0)} (${escapeHtml(d.statusAnak || "-")})</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Alamat di Larantuka / No. HP</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.alamatLarantuka || "-")} / ${escapeHtml(d.noHpSiswa)}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Tinggal bersama / Kepala Keluarga</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.tinggalBersama || "-")} / ${escapeHtml(d.namaKepalaKeluarga || "-")}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Jarak / Transportasi ke Sekolah</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.jarakSekolah || "-")} / ${escapeHtml(d.transportasi || "-")}</td></tr>
+
+          <tr><td colspan="2" style="border:1px solid #333; padding:3px 6px; background:#e2e8f0;"><strong>3. Kesehatan &amp; 4. Pendidikan Sebelumnya</strong></td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Gol. Darah / Tinggi / Berat</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.golonganDarah || "-")} / ${escapeHtml(d.tinggiBadan || "-")} cm / ${escapeHtml(d.beratBadan || "-")} kg</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Riwayat Penyakit / Lain / Kelainan</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.riwayatPenyakit || "-")} / ${escapeHtml(d.penyakitLain || "-")} / ${escapeHtml(d.kelainanJasmani || "-")}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Asal SMP / Lama Belajar</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.asalSekolah)} / ${escapeHtml(d.lamaBelajar || "-")}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">No. Seri Ijazah / SKHUN SMP</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.noIjazahSkl || "-")} / ${escapeHtml(d.noSkhun || "-")}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Pindahan dari SMA / Alasan</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.pindahanSma || "-")} / ${escapeHtml(d.alasanPindah || "-")}</td></tr>
+
+          <tr><td colspan="2" style="border:1px solid #333; padding:3px 6px; background:#e2e8f0;"><strong>5. Nilai Rapor &amp; 6. Ekstrakurikuler</strong></td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">VII (Ganjil/Genap) &bull; VIII &bull; IX</td><td style="border:1px solid #333; padding:3px 6px;">VII: ${escapeHtml(d.nilai7Ganjil || "-")}/${escapeHtml(d.nilai7Genap || "-")} &bull; VIII: ${escapeHtml(d.nilai8Ganjil || "-")}/${escapeHtml(d.nilai8Genap || "-")} &bull; IX: ${escapeHtml(d.nilai9Ganjil || "-")}/${escapeHtml(d.nilai9Genap || "-")} (<strong>Rata-rata: ${escapeHtml(d.rataRataRapor || "0.00")}</strong>)</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Ekstrakurikuler Pilihan</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(ekskul)}</td></tr>
+
+          <tr><td colspan="2" style="border:1px solid #333; padding:3px 6px; background:#e2e8f0;"><strong>7. Orangtua Kandung &amp; 8. Wali Murid</strong></td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Ayah Kandung</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.namaAyah)} | TTL: ${escapeHtml(d.ttlAyah || "-")} | Agama: ${escapeHtml(d.agamaAyah || "-")} (${escapeHtml(d.wniAyah || "WNI")}) | Pend: ${escapeHtml(d.pendidikanAyah || "-")} | Pek: ${escapeHtml(d.pekerjaanAyah || "-")} | Penghasilan: ${escapeHtml(d.penghasilanAyah || "-")} | HP: ${escapeHtml(d.hpAyah || "-")} | Status: ${escapeHtml(d.statusHidupAyah || "-")}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Ibu Kandung</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.namaIbu)} | TTL: ${escapeHtml(d.ttlIbu || "-")} | Agama: ${escapeHtml(d.agamaIbu || "-")} (${escapeHtml(d.wniIbu || "WNI")}) | Pend: ${escapeHtml(d.pendidikanIbu || "-")} | Pek: ${escapeHtml(d.pekerjaanIbu || "-")} | Penghasilan: ${escapeHtml(d.penghasilanIbu || "-")} | HP: ${escapeHtml(d.hpIbu || "-")} | Status: ${escapeHtml(d.statusHidupIbu || "-")}</td></tr>
+          <tr><td style="border:1px solid #333; padding:3px 6px;">Wali Murid</td><td style="border:1px solid #333; padding:3px 6px;">${escapeHtml(d.namaWali || "-")} | Hub: ${escapeHtml(d.hubunganWali || "-")} | Pek: ${escapeHtml(d.pekerjaanWali || "-")} | HP: ${escapeHtml(d.hpWali || "-")}</td></tr>
+        </table>
+
+        <div style="font-weight:bold; margin-top:4px;">9. Saudara Kandung di SMAS Katolik Frateran Podor</div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:6px;">
+          <tr><th style="border:1px solid #333; padding:3px 5px; width:34px;">No</th><th style="border:1px solid #333; padding:3px 5px;">Nama</th><th style="border:1px solid #333; padding:3px 5px;">Hubungan</th><th style="border:1px solid #333; padding:3px 5px;">Thn Masuk</th><th style="border:1px solid #333; padding:3px 5px;">Thn Lulus</th></tr>
+          ${saudaraRows}
+        </table>
+
+        <div style="font-weight:bold; margin-top:4px;">10. Anak-Anak yang Masih Menjadi Tanggungan Orangtua</div>
+        <table style="width:100%; border-collapse:collapse;">
+          <tr><th style="border:1px solid #333; padding:3px 5px; width:34px;">No</th><th style="border:1px solid #333; padding:3px 5px;">Nama</th><th style="border:1px solid #333; padding:3px 5px;">Hubungan</th></tr>
+          ${tanggunganRows}
+        </table>
+      </div>
+      <div style="page-break-before:always; margin-top:20px;"></div>
+      ${buatHtmlSuratPernyataan(d)}
+    `;
+  }
+
   function tampilkanBuktiPendaftaran(d) {
     document.getElementById("halamanForm").classList.add("hidden");
     document.getElementById("halamanAdmin").classList.add("hidden");
@@ -949,19 +1150,22 @@
         <img src="1000141825.png" alt="Logo SMA Swasta Katolik Frateran Podor" style="width:52px; height:auto; margin-bottom:4px;" />
         <div style="font-size:12px; font-weight:700;">YAYASAN MARDI WIYATA &bull; SUB PERWAKILAN PODOR</div>
         <div style="font-size:17px; font-weight:700; color:var(--hijau-tua);">BUKTI PENDAFTARAN MURID BARU</div>
-        <div style="font-size:13px;">SMA SWASTA KATOLIK FRATERAN PODOR &bull; TAHUN AJARAN ${d.tahunAjaran}</div>
+        <div style="font-size:13px;">SMA SWASTA KATOLIK FRATERAN PODOR &bull; TAHUN AJARAN ${escapeHtml(d.tahunAjaran)}</div>
       </div>
-      <p><strong>No. Pendaftaran:</strong> ${d.noPendaftaran} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${d.tanggalDaftar || d.waktuSubmit}</p>
+      <p><strong>No. Pendaftaran:</strong> ${escapeHtml(d.noPendaftaran)} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${escapeHtml(d.tanggalDaftar || d.waktuSubmit)}</p>
       <table>
-        <tr><th style="width:32%;">Nama Lengkap</th><td>${d.namaLengkap}</td></tr>
-        <tr><th>NISN</th><td>${d.nisn}</td></tr>
-        <tr><th>Jenis Kelamin / TTL</th><td>${d.jenisKelamin} / ${d.tempatLahir}, ${d.tanggalLahir}</td></tr>
-        <tr><th>Asal SMP</th><td>${d.asalSekolah}</td></tr>
-        <tr><th>Jalur Pendaftaran</th><td>${d.jalurPendaftaran} (Rata-rata Raport: ${d.rataRataRapor})</td></tr>
-        <tr><th>Ekstrakurikuler Pilihan</th><td>${d.ekskul.length ? d.ekskul.join(", ") : "-"}</td></tr>
-        <tr><th>Nama Ayah / Nama Ibu</th><td>${d.namaAyah} / ${d.namaIbu}</td></tr>
-        <tr><th>Nomor HP</th><td>${d.noHpSiswa}</td></tr>
+        <tr><th style="width:32%;">Nama Lengkap</th><td>${escapeHtml(d.namaLengkap)}</td></tr>
+        <tr><th>NISN</th><td>${escapeHtml(d.nisn)}</td></tr>
+        <tr><th>Jenis Kelamin / TTL</th><td>${escapeHtml(d.jenisKelamin)} / ${escapeHtml(d.tempatLahir)}, ${escapeHtml(d.tanggalLahir)}</td></tr>
+        <tr><th>Asal SMP</th><td>${escapeHtml(d.asalSekolah)}</td></tr>
+        <tr><th>Jalur Pendaftaran</th><td>${escapeHtml(d.jalurPendaftaran)} (Rata-rata Raport: ${escapeHtml(d.rataRataRapor)})</td></tr>
+        <tr><th>Ekstrakurikuler Pilihan</th><td>${escapeHtml(d.ekskul.length ? d.ekskul.join(", ") : "-")}</td></tr>
+        <tr><th>Nama Ayah / Nama Ibu</th><td>${escapeHtml(d.namaAyah)} / ${escapeHtml(d.namaIbu)}</td></tr>
+        <tr><th>Nomor HP</th><td>${escapeHtml(d.noHpSiswa)}</td></tr>
       </table>
+      <div class="page-break" style="margin-top:24px; padding-top:14px; border-top:1px dashed var(--garis);">
+        ${buatHtmlSuratPernyataan(d)}
+      </div>
     `;
 
     const pesanWa = encodeURIComponent(
@@ -1198,6 +1402,30 @@
     XLSX.writeFile(wb, `Formulir_${d.namaLengkap || "Pendaftar"}_${d.nisn || "NISN"}.xlsx`);
   }
 
+  function unduhWordPerSiswa(d) {
+    const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Berkas PPDB</title></head><body>${buatHtmlBerkasLengkapSiswa(d)}</body></html>`;
+    const blob = new Blob(["\ufeff", docHtml], { type: "application/msword" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const namaFile = (d.namaLengkap || "Pendaftar").replace(/[\\/?*[\]:]/g, "_");
+    a.href = url;
+    a.download = `Berkas_PPDB_${namaFile}_${d.noPendaftaran || ""}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function unduhPdfPerSiswa(d) {
+    const win = window.open("", "_blank");
+    if (!win) {
+      alert("Izinkan pop-up di browser agar pratinjau PDF bisa dibuka.");
+      return;
+    }
+    win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Berkas PPDB - ${escapeHtml(d.namaLengkap || "")}</title></head><body onload="window.print()">${buatHtmlBerkasLengkapSiswa(d)}</body></html>`);
+    win.document.close();
+  }
+
   function unduhSemuaExcel() {
     if (typeof XLSX === "undefined") {
       alert("Pustaka Excel sedang dimuat, silakan coba beberapa saat lagi.");
@@ -1254,15 +1482,17 @@
 
     tbody.innerHTML = list.map(d => `
       <tr>
-        <td>${d.noPendaftaran}</td>
-        <td>${d.nisn}</td>
-        <td><strong>${d.namaLengkap}</strong></td>
-        <td>${d.jalurPendaftaran}</td>
-        <td>${d.rataRataRapor}</td>
-        <td>${d.asalSekolah}</td>
+        <td>${escapeHtml(d.noPendaftaran)}</td>
+        <td>${escapeHtml(d.nisn)}</td>
+        <td><strong>${escapeHtml(d.namaLengkap)}</strong></td>
+        <td>${escapeHtml(d.jalurPendaftaran)}</td>
+        <td>${escapeHtml(d.rataRataRapor)}</td>
+        <td>${escapeHtml(d.asalSekolah)}</td>
         <td style="white-space:nowrap;">
-          <button type="button" class="btn btn-hijau btn-sm aksi-excel" data-no="${d.noPendaftaran}">Excel (.xlsx)</button>
-          <button type="button" class="btn btn-merah btn-sm aksi-hapus" data-no="${d.noPendaftaran}">Hapus</button>
+          <button type="button" class="btn btn-hijau btn-sm aksi-excel" data-no="${escapeHtml(d.noPendaftaran)}">Excel (.xlsx)</button>
+          <button type="button" class="btn btn-sekunder btn-sm aksi-word" data-no="${escapeHtml(d.noPendaftaran)}">Word (.doc)</button>
+          <button type="button" class="btn btn-emas btn-sm aksi-pdf" data-no="${escapeHtml(d.noPendaftaran)}">PDF</button>
+          <button type="button" class="btn btn-merah btn-sm aksi-hapus" data-no="${escapeHtml(d.noPendaftaran)}">Hapus</button>
         </td>
       </tr>
     `).join("");
@@ -1271,6 +1501,20 @@
       btn.addEventListener("click", () => {
         const item = dataPendaftar.find(x => String(x.noPendaftaran) === String(btn.dataset.no));
         if (item) unduhExcelPerSiswa(item);
+      });
+    });
+
+    tbody.querySelectorAll(".aksi-word").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = dataPendaftar.find(x => String(x.noPendaftaran) === String(btn.dataset.no));
+        if (item) unduhWordPerSiswa(item);
+      });
+    });
+
+    tbody.querySelectorAll(".aksi-pdf").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = dataPendaftar.find(x => String(x.noPendaftaran) === String(btn.dataset.no));
+        if (item) unduhPdfPerSiswa(item);
       });
     });
 
